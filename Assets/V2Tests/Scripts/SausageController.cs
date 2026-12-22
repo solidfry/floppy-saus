@@ -127,6 +127,37 @@ namespace FloppySausage.V2Tests
             IsHeld = false;
         }
 
+        /// <summary>Speed of the fastest sausage body.</summary>
+        public float MaxSpeed
+        {
+            get
+            {
+                float max = 0f;
+                foreach (var b in bodies)
+                    if (b != null) max = Mathf.Max(max, b.velocity.magnitude);
+                return max;
+            }
+        }
+
+        /// <summary>True if the centre of any sausage body is in this box.</summary>
+        public bool IsInBox(Vector2 center, Vector2 size)
+        {
+            foreach (var b in bodies)
+            {
+                if (b == null) continue;
+                Vector2 d = b.position - center;
+                if (Mathf.Abs(d.x) < size.x * 0.5f && Mathf.Abs(d.y) < size.y * 0.5f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Gives every sausage body the same small push.</summary>
+        public void Push(Vector2 impulse)
+        {
+            foreach (var b in bodies)
+                if (b != null) b.AddForce(impulse, ForceMode2D.Impulse);
+        }
+
         /// <summary>True if the collider is part of the current sausage.</summary>
         public bool Owns(Collider2D c)
         {
