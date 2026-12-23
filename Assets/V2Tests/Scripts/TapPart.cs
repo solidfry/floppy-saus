@@ -23,10 +23,18 @@ namespace FloppySausage.V2Tests
 
         public Key[] keys = new Key[0];
 
+        /// <summary>True while a tap on this part does nothing. It is drawn darker, and its glow is off.</summary>
+        [HideInInspector] public bool dimmed;
+
+        /// <summary>Optional. A shape behind the part that shows while the part can be tapped.</summary>
+        [HideInInspector] public SpriteRenderer glow;
+
         public event Action OnPressed;
 
         /// <summary>True while a finger, the mouse or a key holds this part.</summary>
         public bool IsHeld => holders > 0 || keyHeld || Time.time < holdUntil;
+
+        static readonly Color DimColor = new Color(0.3f, 0.29f, 0.4f);
 
         readonly List<Collider2D> colliders = new List<Collider2D>();
         readonly List<SpriteRenderer> sprites = new List<SpriteRenderer>();
@@ -40,6 +48,7 @@ namespace FloppySausage.V2Tests
         {
             GetComponentsInChildren(colliders);
             GetComponentsInChildren(sprites);
+            sprites.Remove(glow);
             foreach (var s in sprites) baseColors.Add(s.color);
         }
 
@@ -53,6 +62,12 @@ namespace FloppySausage.V2Tests
                 best = Mathf.Min(best, Vector2.Distance(world, c.ClosestPoint(world)));
             }
             return best;
+        }
+
+        /// <summary>Flashes without a press, for a part that moves together with the one that was tapped.</summary>
+        public void Flash()
+        {
+            flashUntil = Time.time + 0.12f;
         }
 
         /// <summary>A pointer goes down on this part.</summary>
@@ -95,7 +110,9 @@ namespace FloppySausage.V2Tests
         {
             for (int i = 0; i < sprites.Count; i++)
                 if (sprites[i] != null)
-                    sprites[i].color = Time.time < flashUntil ? Color.white : baseColors[i];
+                    sprites[i].color = Time.time < flashUntil ? Color.white
+                        : dimmed ? Color.Lerp(baseColors[i], DimColor, 0.6f) : baseColors[i];
+            if (glow != null) glow.enabled = !dimmed;
         }
     }
 }

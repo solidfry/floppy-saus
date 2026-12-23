@@ -16,6 +16,9 @@ namespace FloppySausage.V2Tests
         /// <summary>Return true to use up a press before any part gets it (for on-screen buttons).</summary>
         public System.Func<Vector2, bool> ScreenPressFilter;
 
+        /// <summary>Optional. Picks the part for a press at this screen position, in place of PartAt.</summary>
+        public System.Func<Vector2, TapPart> PickPart;
+
         const int MousePointer = -1;
         readonly Dictionary<int, TapPart> held = new Dictionary<int, TapPart>();
 
@@ -47,10 +50,15 @@ namespace FloppySausage.V2Tests
         {
             Up(pointer);
             if (ScreenPressFilter != null && ScreenPressFilter(screen)) return;
-            var part = PartAt(cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -cam.transform.position.z)));
+            var part = PickPart != null ? PickPart(screen) : PartAt(ToWorld(screen));
             if (part == null) return;
             held[pointer] = part;
             part.PointerDown();
+        }
+
+        public Vector2 ToWorld(Vector2 screen)
+        {
+            return cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -cam.transform.position.z));
         }
 
         void Up(int pointer)

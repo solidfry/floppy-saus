@@ -17,6 +17,10 @@ namespace FloppySausage.V2Tests
         public Transform Root { get; private set; }
         public Rigidbody2D Head { get; private set; }
         public bool IsHeld { get; private set; }
+
+        /// <summary>Goes up by one for each new sausage.</summary>
+        public int SpawnCount { get; private set; }
+
         public bool Exists => Root != null;
 
         public SausageController(GameObject prefab)
@@ -55,6 +59,7 @@ namespace FloppySausage.V2Tests
             // Same rotation the old Player.Respawn used: the sausage hangs down.
             var go = Object.Instantiate(prefab, headPosition, Quaternion.Euler(0f, 0f, -90f));
             go.name = "Sausage (v2 test)";
+            SpawnCount++;
             Root = go.transform;
 
             bodies.Clear();
@@ -156,6 +161,72 @@ namespace FloppySausage.V2Tests
         {
             foreach (var b in bodies)
                 if (b != null) b.AddForce(impulse, ForceMode2D.Impulse);
+        }
+
+        // ---- For sauces ----
+
+        /// <summary>Extra acceleration along a surface, up to a top speed.</summary>
+        public void PullAlong(Vector2 direction, float acceleration, float maxSpeed)
+        {
+            foreach (var b in bodies)
+                if (b != null && b.bodyType == RigidbodyType2D.Dynamic && Vector2.Dot(b.velocity, direction) < maxSpeed)
+                    b.AddForce(direction * (acceleration * b.mass));
+        }
+
+        /// <summary>Every body leaves a surface with at least this speed, straight away from it.</summary>
+        public void SpringOff(Vector2 normal, float speed)
+        {
+            foreach (var b in bodies)
+            {
+                if (b == null) continue;
+                float add = speed - Vector2.Dot(b.velocity, normal);
+                if (add > 0f) b.AddForce(normal * (add * b.mass), ForceMode2D.Impulse);
+            }
+        }
+
+        /// <summary>Slows the sausage on a sticky slide and takes the bounce out. Call this from FixedUpdate.</summary>
+        public void CreepAlong(Vector2 downhill, Vector2 normal, float maxSpeed)
+        {
+            foreach (var b in bodies)
+            {
+                if (b == null) continue;
+                float along = Vector2.Dot(b.velocity, downhill);
+                float away = Vector2.Dot(b.velocity, normal);
+                if (along > maxSpeed) along += (maxSpeed - along) * 0.3f;
+                if (away > 0f) away *= 0.4f;
+                b.velocity = downhill * along + normal * away;
+            }
+        }
+
+        /// <summary>Gives every body the same velocity and stops the spin.</summary>
+        public void SetVelocity(Vector2 velocity)
+        {
+            foreach (var b in bodies)
+            {
+                if (b == null) continue;
+                b.velocity = velocity;
+                b.angularVelocity = 0f;
+            }
+        }
+
+        /// <summary>Distance from a world point to the edge of the nearest sausage body.</summary>
+        public float DistanceTo(Vector2 world)
+        {
+            float best = float.MaxValue;
+            foreach (var b in bodies)
+                if (b != null) best = Mathf.Min(best, Mathf.Max(0f, Vector2.Distance(b.position, world) - 0.27f));
+            return best;
+        }
+
+        /// <summary>The body of the first collider on this side of a surface, or null.</summary>
+        public static Rigidbody2D FirstOnSide(IEnumerable<Collider2D> colliders, Vector2 surface, Vector2 normal)
+        {
+            foreach (var c in colliders)
+            {
+                var body = c.attachedRigidbody;
+                if (body != null && Vector2.Dot(body.position - surface, normal) > 0f) return body;
+            }
+            return null;
         }
 
         /// <summary>True if the collider is part of the current sausage.</summary>

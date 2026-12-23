@@ -74,6 +74,18 @@ namespace FloppySausage.V2Tests
 
         protected abstract string HudText();
 
+        /// <summary>Real pixels for one unit of the on-screen text layout.</summary>
+        protected virtual float GuiScale => Screen.height / 720f;
+
+        /// <summary>Left, top and width of the text box, in layout units. w is the screen width.</summary>
+        protected virtual Rect HudBox(float w) => new Rect(10f, 10f, 430f, 0f);
+
+        /// <summary>Top of the big message, in layout units.</summary>
+        protected virtual float MessageTop => 90f;
+
+        /// <summary>Real pixels for one unit of the labels on course parts.</summary>
+        protected virtual float LabelScale => 1f;
+
         protected virtual void OnGUI()
         {
             if (hudStyle == null)
@@ -87,36 +99,51 @@ namespace FloppySausage.V2Tests
                 bigStyle.normal.textColor = Greybox.Hex("#FFE08A");
             }
 
-            float scale = Screen.height / 720f;
+            float scale = GuiScale;
             var old = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             float w = Screen.width / scale;
 
             string text = HudText();
-            float h = hudStyle.CalcHeight(new GUIContent(text), 410f);
+            var box = HudBox(w);
+            float h = hudStyle.CalcHeight(new GUIContent(text), box.width - 20f);
             GUI.color = new Color(0f, 0f, 0f, 0.55f);
-            GUI.DrawTexture(new Rect(10, 10, 430, h + 14f), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(box.x, box.y, box.width, h + 14f), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            GUI.Label(new Rect(20, 16, 410, h + 4f), text, hudStyle);
+            GUI.Label(new Rect(box.x + 10f, box.y + 6f, box.width - 20f, h + 4f), text, hudStyle);
 
             if (!string.IsNullOrEmpty(message) && Time.time < messageUntil)
-                GUI.Label(new Rect(0, 90, w, 80), message, bigStyle);
+                GUI.Label(new Rect(0, MessageTop, w, 80), message, bigStyle);
 
             GUI.matrix = old;
         }
 
         protected void LabelAtWorld(Vector2 world, string text)
         {
+            LabelAtWorld(world, text, Color.clear);
+        }
+
+        protected void LabelAtWorld(Vector2 world, string text, Color background)
+        {
             if (cam == null) return;
             Vector3 sp = cam.WorldToScreenPoint(world);
             if (sp.z < 0f) return;
+            float k = LabelScale;
             var style = new GUIStyle(GUI.skin.label)
             {
-                alignment = TextAnchor.MiddleCenter, fontSize = 14, fontStyle = FontStyle.Bold
+                alignment = TextAnchor.MiddleCenter, fontSize = Mathf.RoundToInt(14f * k), fontStyle = FontStyle.Bold
             };
             style.normal.textColor = Color.black;
             // GUI y goes down. The caller's GUI.matrix is identity here.
-            GUI.Label(new Rect(sp.x - 60, Screen.height - sp.y - 12, 120, 24), text, style);
+            float y = Screen.height - sp.y;
+            if (background.a > 0f)
+            {
+                float half = style.CalcSize(new GUIContent(text)).x * 0.5f + 4f * k;
+                GUI.color = background;
+                GUI.DrawTexture(new Rect(sp.x - half, y - 10f * k, half * 2f, 20f * k), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+            }
+            GUI.Label(new Rect(sp.x - 60f * k, y - 12f * k, 120f * k, 24f * k), text, style);
         }
     }
 }
