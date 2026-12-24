@@ -13,6 +13,9 @@ namespace FloppySausage.V2Tests
         public float lookAhead = -1.5f;
         public float sharpness = 5f;
 
+        [Tooltip("On: the camera moves at its normal speed in slow motion.")]
+        public bool useRealTime;
+
         public void SnapTo(float y)
         {
             var p = transform.position;
@@ -27,7 +30,8 @@ namespace FloppySausage.V2Tests
             if (t == null) return;
             var p = transform.position;
             float targetY = Mathf.Clamp(t.Value.y + lookAhead, minY, maxY);
-            p.y = Mathf.Lerp(p.y, targetY, 1f - Mathf.Exp(-sharpness * Time.deltaTime));
+            float dt = useRealTime ? Mathf.Min(Time.unscaledDeltaTime, 0.1f) : Time.deltaTime;
+            p.y = Mathf.Lerp(p.y, targetY, 1f - Mathf.Exp(-sharpness * dt));
             p.x = fixedX;
             transform.position = p;
         }

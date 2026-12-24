@@ -6,19 +6,20 @@ namespace FloppySausage.V2Tests.EditorTools
 {
     /// <summary>
     /// Backup tool. If a test scene does not open or the test object loses its prefab link,
-    /// use Tools > Floppy Sausage > Rebuild V2 Test Scenes. It makes both scenes again.
+    /// use Tools > Floppy Sausage > Rebuild V2 Test Scenes. It makes the scenes again.
     /// </summary>
     public static class V2TestSceneBuilder
     {
         const string SausagePath = "Assets/Prefabs/Sausage.prefab";
         const string PinballPath = "Assets/V2Tests/Scenes/V2_PinballSlideTest.unity";
         const string PuzzlePath = "Assets/V2Tests/Scenes/V2_SwitchPuzzleTest.unity";
+        const string CoursePath = "Assets/V2Tests/Scenes/V2_CourseRun.unity";
 
         [MenuItem("Tools/Floppy Sausage/Rebuild V2 Test Scenes")]
         public static void Rebuild()
         {
             if (!EditorUtility.DisplayDialog("Rebuild V2 test scenes",
-                    "This replaces:\n" + PinballPath + "\n" + PuzzlePath, "Rebuild", "Cancel"))
+                    "This replaces:\n" + PinballPath + "\n" + PuzzlePath + "\n" + CoursePath, "Rebuild", "Cancel"))
                 return;
 
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -32,6 +33,7 @@ namespace FloppySausage.V2Tests.EditorTools
 
             Make<PinballSlideTest>(PinballPath, "PinballSlideTest", prefab);
             Make<SwitchPuzzleTest>(PuzzlePath, "SwitchPuzzleTest", prefab);
+            Make<CourseRun>(CoursePath, "CourseRun", prefab);
             AssetDatabase.Refresh();
             Debug.Log("[V2Tests] Rebuilt the v2 test scenes.");
         }

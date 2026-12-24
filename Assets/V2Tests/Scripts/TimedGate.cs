@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace FloppySausage.V2Tests
@@ -9,6 +10,12 @@ namespace FloppySausage.V2Tests
         public Vector2 openOffset = new Vector2(0f, -3f);
         public float openSeconds = 2.5f;
         public float moveSpeed = 12f;
+
+        /// <summary>Optional. While this returns true, an open gate stays open.</summary>
+        public Func<bool> IsBlocked;
+
+        /// <summary>Where the gate stands when it is closed.</summary>
+        public Vector2 ClosedPosition => closedPos;
 
         public bool IsOpen => Time.time < closeAt;
         public float SecondsLeft => Mathf.Max(0f, closeAt - Time.time);
@@ -41,6 +48,10 @@ namespace FloppySausage.V2Tests
 
         void FixedUpdate()
         {
+            // About to close, or closing now: open again if something is in the way.
+            bool closing = SecondsLeft < 0.1f && Vector2.Distance(rb.position, closedPos) > 0.05f;
+            if (closing && IsBlocked != null && IsBlocked()) closeAt = Time.time + 0.1f;
+
             Vector2 target = IsOpen ? closedPos + openOffset : closedPos;
             rb.MovePosition(Vector2.MoveTowards(rb.position, target, moveSpeed * Time.fixedDeltaTime));
         }
