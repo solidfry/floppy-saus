@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a378891045051a88ee69d7f5be67d78, type: 3}
+  m_Name: CourseTuning
+  m_EditorClassIdentifier: 
+  flipperLength: 2.7
+  flipperRestDown: 25
+  flipperActiveUp: 30
+  flipperUpSpeed: 350
+  flipperDownSpeed: 350
+  postHeight: 3.4
+  bumperKick: 7
+  rampAngle: 16
+  rampTurnSpeed: 240
+  gateSpeed: 12
+  trapdoorSeconds: 1.5
+  trayGateSeconds: 3
+  exitGateSeconds: 2.5
+  bunLidSeconds: 4
+  fastLidSeconds: 1.2
+  grillBurnSeconds: 2
+  tomatoFriction: 0
+  tomatoPull: 14
+  tomatoMaxSpeed: 14
+  mustardSpring: 10
+  mustardCooldown: 0.25
+  cheeseCreep: 1.8
+  cheeseLowerSpeed: 1
+  cheeseStretch: 2.8
+  cheeseGrabSeconds: 0.35
+  cheeseRestSeconds: 1
+  flingSpeed: {x: 12, y: 3}
+  slowMotion: 0.4
+  boostPull: 34
+  boostMaxSpeed: 17
+  loopExitSeconds: 0.9
+  jumpSeconds: 0.5
+  jumpRestSeconds: 0.5
+  respawnDropDelay: 0.6
+  stallSeconds: 2
